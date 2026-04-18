@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Acacia">
+<title>Acacia Productions</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,400&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Code+Pro:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#F8F5F0;--cream2:#F0EBE3;--cream3:#E6DDD2;
+  --forest:#2F3D30;--forest2:#3d5040;
+  --sage:#989B84;--sage-lt:#c8cab6;
+  --gold:#B8852C;--gold-lt:#d4a654;--gold-dim:rgba(184,133,44,0.14);
+  --text:#2F3D30;--muted:#7a7a68;
+  --border:rgba(47,61,48,0.12);--border2:rgba(47,61,48,0.22);
+  --danger:#9b3a2a;--warn:#a0621a;
+  --font-head:'Playfair Display',Georgia,serif;
+  --font-body:'Libre Baskerville',Georgia,serif;
+  --font-mono:'Source Code Pro',monospace;
+  --r:8px;--r-lg:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--cream);color:var(--text);font-family:var(--font-body);font-size:14px;line-height:1.6;overscroll-behavior:none}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto}
+#header{padding:20px 20px 14px;flex-shrink:0;border-bottom:0.5px solid var(--border2);background:var(--cream)}
+.eyebrow{font-family:var(--font-mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--sage);margin-bottom:3px}
+#header h1{font-family:var(--font-head);font-size:26px;font-weight:400;color:var(--forest);letter-spacing:-.01em;line-height:1}
+#header h1 em{font-style:italic;color:var(--gold)}
+.sub{font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:.04em}
+#content{flex:1;overflow-y:auto;padding:16px 18px 100px;background:var(--cream)}
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--cream);border-top:0.5px solid var(--border2);display:flex;padding:6px 4px 18px;gap:1px;z-index:100}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border:none;background:transparent;color:var(--sage);font-size:8px;font-family:var(--font-mono);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;border-radius:var(--r);transition:color .2s}
+.nav-btn svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn.active{color:var(--forest)}
+.nav-dot{width:3px;height:3px;border-radius:50%;background:transparent;margin:0 auto;transition:background .2s}
+.nav-btn.active .nav-dot{background:var(--gold)}
+.card{background:white;border:0.5px solid var(--border2);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:10px}
+.card-label{font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage);margin-bottom:10px}
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.metric{background:white;border:0.5px solid var(--border);border-radius:var(--r);padding:12px}
+.metric.full{grid-column:1/-1}
+.metric.forest{background:var(--forest);border-color:var(--forest)}
+.metric.forest-outline{background:transparent;border:0.5px solid rgba(47,61,48,.3)}
+.metric-lbl{font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--sage);margin-bottom:5px}
+.metric.forest .metric-lbl{color:var(--sage-lt)}
+.metric-val{font-family:var(--font-head);font-size:24px;color:var(--forest);line-height:1;font-weight:400}
+.metric.forest .metric-val{color:var(--gold-lt)}
+.metric-val.gold{color:var(--gold)}
+.metric-val.danger{color:var(--danger)}
+.metric-val.good{color:var(--forest)}
+.metric-sub{font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:3px}
+.metric.forest .metric-sub{color:var(--sage-lt)}
+.gauge-track{height:6px;background:var(--cream2);border-radius:100px;overflow:hidden;margin:8px 0 4px;border:0.5px solid var(--border)}
+.gauge-fill{height:100%;border-radius:100px;transition:width .7s cubic-bezier(.4,0,.2,1),background .4s}
+.gauge-ticks{display:flex;justify-content:space-between;font-size:9px;color:var(--sage);font-family:var(--font-mono)}
+.gauge-msg{font-size:12px;margin-top:8px;padding:9px 11px;border-radius:var(--r);background:var(--cream2);border-left:2px solid var(--gold);color:var(--text);font-family:var(--font-body);font-style:italic}
+.job-item{background:white;border:0.5px solid var(--border2);border-radius:var(--r-lg);padding:14px 16px;margin-bottom:10px;cursor:pointer;transition:border-color .2s}
+.job-item:hover{border-color:var(--sage)}
+.job-item.sel{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-dim)}
+.job-name{font-family:var(--font-head);font-size:17px;color:var(--forest);font-weight:400}
+.job-meta{font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:.04em}
+.job-bar-track{height:3px;background:var(--cream2);border-radius:100px;overflow:hidden;margin-top:12px}
+.job-bar-fill{height:100%;border-radius:100px;transition:width .5s}
+.job-footer{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.badge{display:inline-block;font-family:var(--font-mono);font-size:9px;padding:2px 8px;border-radius:100px;letter-spacing:.06em;text-transform:uppercase}
+.b-good{background:rgba(47,61,48,.1);color:var(--forest);border:0.5px solid rgba(47,61,48,.2)}
+.b-warn{background:rgba(184,133,44,.1);color:var(--warn);border:0.5px solid rgba(184,133,44,.25)}
+.b-danger{background:rgba(155,58,42,.1);color:var(--danger);border:0.5px solid rgba(155,58,42,.2)}
+.b-paid{background:rgba(47,61,48,.1);color:var(--forest);border:0.5px solid rgba(47,61,48,.2)}
+.b-pending{background:rgba(184,133,44,.1);color:var(--warn);border:0.5px solid rgba(184,133,44,.25)}
+.b-partial{background:rgba(152,155,132,.15);color:var(--sage);border:0.5px solid var(--border2)}
+.form-group{margin-bottom:10px}
+.form-group label{font-family:var(--font-mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--sage);display:block;margin-bottom:4px}
+.form-group input,.form-group select{width:100%;background:var(--cream);border:0.5px solid var(--border2);border-radius:var(--r);padding:9px 11px;font-size:13px;color:var(--text);font-family:var(--font-body);outline:none;-webkit-appearance:none;appearance:none;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus{border-color:var(--gold);background:white}
+.form-group select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23989B84' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn-primary{width:100%;background:var(--forest);color:var(--cream);border:none;border-radius:var(--r);padding:12px;font-size:11px;cursor:pointer;font-family:var(--font-mono);letter-spacing:.12em;text-transform:uppercase;transition:background .2s;margin-top:2px}
+.btn-primary:hover{background:var(--forest2)}
+.btn-ghost{background:transparent;border:0.5px solid var(--border2);border-radius:var(--r);padding:7px 13px;font-size:10px;color:var(--muted);cursor:pointer;font-family:var(--font-mono);letter-spacing:.06em;text-transform:uppercase;transition:border-color .2s,color .2s}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn-ghost-sm{background:transparent;border:0.5px solid var(--border2);border-radius:var(--r);padding:5px 10px;font-size:10px;color:var(--muted);cursor:pointer;font-family:var(--font-mono);letter-spacing:.06em;text-transform:uppercase;transition:border-color .2s,color .2s;white-space:nowrap}
+.btn-ghost-sm:hover{border-color:var(--gold);color:var(--gold)}
+.btn-danger{background:transparent;border:none;color:var(--danger);font-size:11px;cursor:pointer;font-family:var(--font-mono);padding:3px 6px;opacity:.6}
+.btn-danger:hover{opacity:1}
+.btn-pay{background:var(--cream);border:0.5px solid var(--border2);border-radius:6px;padding:4px 9px;font-size:10px;color:var(--forest);cursor:pointer;font-family:var(--font-mono);text-transform:uppercase;letter-spacing:.06em;transition:border-color .2s;white-space:nowrap}
+.btn-pay:hover{border-color:var(--gold);color:var(--gold)}
+.phase-header{font-family:var(--font-mono);font-size:9px;color:var(--sage);letter-spacing:.14em;text-transform:uppercase;margin:16px 0 7px;padding-bottom:7px;border-bottom:0.5px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.line-item{background:white;border:0.5px solid var(--border);border-radius:var(--r);padding:11px 13px;margin-bottom:5px}
+.line-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.line-name{font-size:13px;font-weight:700;color:var(--forest)}
+.line-role{font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:1px}
+.line-amount{font-family:var(--font-head);font-size:15px;color:var(--forest);text-align:right;white-space:nowrap}
+.line-actual{font-family:var(--font-mono);font-size:10px;color:var(--muted);text-align:right;margin-top:1px}
+.line-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.pay-row{display:flex;gap:5px;align-items:center}
+.pay-row input{width:72px;background:var(--cream);border:0.5px solid var(--border2);border-radius:6px;padding:4px 7px;font-size:12px;color:var(--text);font-family:var(--font-mono);outline:none}
+.pay-row input:focus{border-color:var(--gold)}
+.recv-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--border)}
+.recv-item:last-child{border-bottom:none}
+.recv-label{font-family:var(--font-mono);font-size:11px;color:var(--text)}
+.recv-date{font-family:var(--font-mono);font-size:10px;color:var(--muted)}
+.recv-amount{font-family:var(--font-head);font-size:15px;color:var(--forest)}
+.add-recv-row{display:flex;gap:6px;align-items:flex-end;margin-top:9px;padding-top:9px;border-top:0.5px solid var(--border)}
+.add-recv-row .form-group{margin:0;flex:1}
+.add-recv-row .form-group input{padding:7px 9px;font-size:12px}
+/* split bar */
+.split-bar{height:8px;border-radius:100px;overflow:hidden;display:flex;margin:10px 0 5px}
+.split-exp{background:var(--sage);transition:width .6s}
+.split-own{background:var(--gold);transition:width .6s}
+.split-profit{background:var(--forest);transition:width .6s}
+.split-legend{display:flex;gap:12px;flex-wrap:wrap}
+.split-legend-item{display:flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:9px;color:var(--muted)}
+.split-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+/* payroll account */
+.pr-account-header{background:var(--forest);border-radius:var(--r-lg);padding:18px;margin-bottom:10px}
+.pr-account-header .lbl{font-family:var(--font-mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--sage-lt);margin-bottom:4px}
+.pr-account-header .big{font-family:var(--font-head);font-size:42px;color:var(--gold-lt);line-height:1}
+.pr-account-header .sub{font-family:var(--font-mono);font-size:10px;color:var(--sage-lt);margin-top:5px}
+.pr-metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px}
+.pr-metric{background:white;border:0.5px solid var(--border);border-radius:var(--r);padding:10px 12px}
+.pr-metric .lbl{font-family:var(--font-mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--sage);margin-bottom:4px}
+.pr-metric .val{font-family:var(--font-head);font-size:18px;color:var(--forest);line-height:1}
+.pr-metric .val.danger{color:var(--danger)}
+.pr-metric .val.gold{color:var(--gold)}
+/* person rows */
+.person-card{background:white;border:0.5px solid var(--border2);border-radius:var(--r-lg);padding:12px 14px;margin-bottom:8px}
+.person-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.person-name{font-size:14px;font-weight:700;color:var(--forest)}
+.person-role{font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:1px}
+.person-total{text-align:right}
+.person-total .owed{font-family:var(--font-head);font-size:18px;color:var(--forest)}
+.person-total .paid-lbl{font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:1px}
+.person-job-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:0.5px solid var(--border)}
+.person-job-name{font-family:var(--font-mono);font-size:10px;color:var(--muted)}
+.person-job-right{display:flex;align-items:center;gap:8px}
+/* filter tabs */
+.filter-tabs{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.filter-tab{font-family:var(--font-mono);font-size:10px;padding:4px 10px;border-radius:100px;border:0.5px solid var(--border2);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;letter-spacing:.04em}
+.filter-tab.active{background:var(--forest);color:var(--cream);border-color:var(--forest)}
+/* transfer row */
+.transfer-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--border)}
+.transfer-row:last-child{border-bottom:none}
+.transfer-job{font-family:var(--font-mono);font-size:11px;color:var(--text)}
+.transfer-amt{font-family:var(--font-head);font-size:15px;color:var(--forest)}
+.section-heading{font-family:var(--font-head);font-size:22px;color:var(--forest);font-weight:400;margin-bottom:14px}
+.divider{height:0.5px;background:var(--border);margin:14px 0}
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .icon{font-size:30px;margin-bottom:10px;opacity:.35}
+.empty p{font-size:13px;line-height:1.7;color:var(--muted);font-family:var(--font-body)}
+#toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--forest);color:var(--cream);font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;padding:9px 18px;border-radius:100px;z-index:999;transition:transform .3s cubic-bezier(.4,0,.2,1);white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0)}
+::-webkit-scrollbar{width:0}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <div class="eyebrow">Production Management</div>
+    <h1>Acacia <em>Productions</em></h1>
+    <div class="sub" id="header-sub">Loading...</div>
+  </div>
+  <div id="content"></div>
+  <nav id="nav">
+    <button class="nav-btn active" id="nav-jobs" onclick="go('jobs',this)">
+      <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+      Jobs<div class="nav-dot"></div>
+    </button>
+    <button class="nav-btn" id="nav-expenses" onclick="go('expenses',this)">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Expenses<div class="nav-dot"></div>
+    </button>
+    <button class="nav-btn" id="nav-payroll" onclick="go('payroll',this)">
+      <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      Payroll<div class="nav-dot"></div>
+    </button>
+    <button class="nav-btn" id="nav-summary" onclick="go('summary',this)">
+      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Summary<div class="nav-dot"></div>
+    </button>
+    <button class="nav-btn" id="nav-addjob" onclick="go('addjob',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      New Job<div class="nav-dot"></div>
+    </button>
+  </nav>
+</div>
+<div id="toast"></div>
+<script>
+const SEED={
+  jobs:[{
+    id:1,name:'Second Place',client:'SLO Country Club',date:'Feb 26',budget:18240,
+    ownerPrePro:2400,ownerProd:0,
+    payrollTransfer:5275,
+    payments:[{id:1,label:'Production deposit',amount:11088,date:'Feb 2'}],
+    lines:[
+      {id:10,vendor:'Rachel',role:'Production Manager',phase:'pre',alloc:500,method:'Check',notes:'',actual:500,status:'paid',paidDate:'3/3/26'},
+      {id:11,vendor:'Slava',role:'DP',phase:'pre',alloc:500,method:'Check',notes:'',actual:500,status:'paid',paidDate:'3/3/26'},
+      {id:12,vendor:'Sean',role:'Script',phase:'pre',alloc:1300,method:'Check',notes:'',actual:1100,status:'partial',paidDate:'2/23/26'},
+      {id:13,vendor:'Nate',role:'AC',phase:'pre',alloc:165,method:'Check',notes:'',actual:165,status:'paid',paidDate:'3/3/26'},
+      {id:20,vendor:'Rachel',role:'Production Manager',phase:'prod',alloc:500,method:'Check',notes:'',actual:500,status:'paid',paidDate:'3/3/26'},
+      {id:21,vendor:'Slava',role:'DP',phase:'prod',alloc:1300,method:'Check',notes:'',actual:1300,status:'paid',paidDate:'3/3/26'},
+      {id:22,vendor:'Nate',role:'AC / Swing',phase:'prod',alloc:770,method:'Check',notes:'',actual:440,status:'partial',paidDate:'3/3/26'},
+      {id:23,vendor:'Asher',role:'Key Grip',phase:'prod',alloc:240,method:'Check',notes:'',actual:0,status:'pending'},
+      {id:24,vendor:'Slava',role:'Lens Rental',phase:'prod',alloc:350,method:'Check',notes:'',actual:350,status:'paid',paidDate:'3/3/26'},
+      {id:30,vendor:'Nate',role:'Editing',phase:'post',alloc:1736,method:'Check',notes:'',actual:1839,status:'paid',paidDate:'4/7'},
+      {id:31,vendor:'Voices',role:'VO',phase:'post',alloc:500,method:'Check',notes:'',actual:0,status:'pending'},
+    ]
+  }],
+  activeId:1,nid:100
+};
+
+const DB={
+  load(){try{const r=localStorage.getItem('acacia_v6');if(r)return JSON.parse(r);DB.save(SEED);return JSON.parse(JSON.stringify(SEED))}catch(e){return JSON.parse(JSON.stringify(SEED))}},
+  save(s){try{localStorage.setItem('acacia_v6',JSON.stringify(s))}catch(e){}}
+};
+
+let S=DB.load(),view='jobs',prFilter='all';
+const $=id=>document.getElementById(id);
+const fv=id=>parseFloat($(id)?.value)||0;
+const sv=id=>$(id)?.value.trim()||'';
+const uid=()=>S.nid++;
+const save=()=>DB.save(S);
+const fmt=n=>'$'+(Math.round((n||0)*100)/100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+const pColor=p=>p<=30?'#2F3D30':p<=40?'#B8852C':p<=50?'#a0621a':'#9b3a2a';
+const pBadge=p=>p<=40?'b-good':p<=50?'b-warn':'b-danger';
+const pMsg=p=>{let pr=Math.round((100-p)*10)/10;return p<=30?`Expenses ${p}% — profit margin ${pr}%. Room to invest more.`:p<=40?`Expenses ${p}% — profit margin ${pr}%. Right in your 60–70% target.`:p<=50?`Expenses ${p}% — profit margin ${pr}%. Slipping below 60%. Review overages.`:`Expenses ${p}% — profit margin ${pr}%. Below target. Needs attention.`};
+const getJob=id=>S.jobs.find(j=>j.id===id);
+const activeJob=()=>getJob(S.activeId);
+
+function totals(job){
+  let recv=(job.payments||[]).reduce((s,p)=>s+p.amount,0);
+  let crewExp=(job.lines||[]).reduce((s,l)=>s+l.alloc,0);
+  let ownerPay=(job.ownerPrePro||0)+(job.ownerProd||0);
+  let expPct=recv>0?Math.round((crewExp/recv)*1000)/10:0;
+  let profit=recv-crewExp-ownerPay;
+  let profitPct=recv>0?Math.round((profit/recv)*1000)/10:0;
+  let ownerPct=recv>0?Math.round((ownerPay/recv)*1000)/10:0;
+  return{recv,crewExp,ownerPay,profit,expPct,profitPct,ownerPct};
+}
+
+// Build a flat list of all crew lines across all jobs, grouped by vendor name
+function buildPayrollData(){
+  let people={};
+  S.jobs.forEach(job=>{
+    (job.lines||[]).forEach(line=>{
+      let key=line.vendor.toLowerCase().trim();
+      if(!people[key]) people[key]={name:line.vendor,roles:new Set(),jobs:[],totalAlloc:0,totalPaid:0,totalOwed:0};
+      people[key].roles.add(line.role);
+      people[key].jobs.push({jobId:job.id,jobName:job.name,lineId:line.id,role:line.role,alloc:line.alloc,actual:line.actual||0,status:line.status,method:line.method,paidDate:line.paidDate||''});
+      people[key].totalAlloc+=line.alloc;
+      people[key].totalPaid+=(line.actual||0);
+      people[key].totalOwed+=(line.status!=='paid'?line.alloc-(line.actual||0):0);
+    });
+  });
+  return Object.values(people).sort((a,b)=>b.totalOwed-a.totalOwed);
+}
+
+// Payroll account totals
+function payrollAccount(){
+  let transferred=S.jobs.reduce((s,j)=>s+(j.payrollTransfer||0),0);
+  let totalPaid=S.jobs.reduce((s,j)=>(j.lines||[]).filter(l=>l.status==='paid').reduce((a,l)=>a+(l.actual||l.alloc),0)+s,0);
+  let totalReserved=S.jobs.reduce((s,j)=>(j.lines||[]).filter(l=>l.status!=='paid').reduce((a,l)=>a+l.alloc,0)+s,0);
+  let balance=transferred-totalPaid;
+  return{transferred,totalPaid,totalReserved,balance};
+}
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+
+function go(v,btn){
+  view=v;prFilter='all';
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  else{const n=$('nav-'+v);if(n)n.classList.add('active')}
+  render();
+}
+
+function render(){
+  const hdr=$('header-sub'),c=$('content');
+
+  /* ── JOBS ── */
+  if(view==='jobs'){
+    hdr.textContent=S.jobs.length+' job'+(S.jobs.length!==1?'s':'')+' on the board';
+    if(!S.jobs.length){c.innerHTML=`<div class="empty"><div class="icon">🎬</div><p>No jobs yet.<br>Tap <strong>New Job</strong> to get started.</p></div>`;return}
+    c.innerHTML=S.jobs.map(j=>{
+      let t=totals(j),fill=Math.min(t.expPct,100),col=pColor(t.expPct);
+      return`<div class="job-item${S.activeId===j.id?' sel':''}" onclick="selectJob(${j.id})">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div class="job-name">${j.name}</div><div class="job-meta">${j.client||'No client'} &middot; ${j.date||'No date'}</div></div>
+          <div style="text-align:right">
+            <span class="badge ${pBadge(t.expPct)}">${Math.round(100-t.expPct)}% profit</span>
+            <div style="font-family:var(--font-mono);font-size:9px;color:var(--muted);margin-top:2px">${t.expPct.toFixed(0)}% crew exp</div>
+          </div>
+        </div>
+        <div class="job-bar-track"><div class="job-bar-fill" style="width:${fill}%;background:${col}"></div></div>
+        <div class="job-footer">
+          <span style="font-family:var(--font-mono);font-size:10px;color:var(--muted)">Recv ${fmt(t.recv)} &middot; Crew ${fmt(t.crewExp)}</span>
+          <span style="font-family:var(--font-mono);font-size:10px;color:var(--muted)">Your pay ${fmt(t.ownerPay)}</span>
+        </div>
+      </div>`;
+    }).join('');
+    return;
+  }
+
+  /* ── NEW JOB ── */
+  if(view==='addjob'){
+    hdr.textContent='New job';
+    c.innerHTML=`
+      <p class="section-heading">New job</p>
+      <div class="card">
+        <div class="card-label">Job details</div>
+        <div class="form-group"><label>Job name</label><input id="nj-name" placeholder="e.g. Nike Spot – May 3"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Client</label><input id="nj-client" placeholder="e.g. SLOCC"></div>
+          <div class="form-group"><label>Shoot date</label><input id="nj-date" placeholder="e.g. May 3"></div>
+        </div>
+        <div class="form-group"><label>Total budget ($)</label><input id="nj-budget" type="number" inputmode="decimal" placeholder="0.00"></div>
+        <div class="form-group"><label>First payment received ($)</label><input id="nj-dep" type="number" inputmode="decimal" placeholder="0.00"></div>
+        <div class="form-group"><label>Payment label</label><input id="nj-deplabel" placeholder="e.g. Production deposit"></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Your pay for this job</div>
+        <p style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-bottom:10px;letter-spacing:.02em">Counted on the profit side — not as a crew expense.</p>
+        <div class="form-row">
+          <div class="form-group"><label>Pre-pro rate ($)</label><input id="nj-ownpre" type="number" inputmode="decimal" placeholder="0.00"></div>
+          <div class="form-group"><label>Production rate ($)</label><input id="nj-ownprod" type="number" inputmode="decimal" placeholder="0.00"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Payroll account</div>
+        <p style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-bottom:10px;letter-spacing:.02em">How much are you transferring from this job's deposit into your payroll account?</p>
+        <div class="form-group"><label>Transfer amount ($)</label><input id="nj-payroll" type="number" inputmode="decimal" placeholder="0.00"></div>
+      </div>
+      <button class="btn-primary" onclick="addJob()">Create Job</button>`;
+    return;
+  }
+
+  /* ── EXPENSES ── */
+  if(view==='expenses'){
+    let job=activeJob();
+    if(!job){hdr.textContent='Expenses';c.innerHTML=`<div class="empty"><div class="icon">📋</div><p>Select a job from the Jobs tab first.</p></div>`;return}
+    let t=totals(job),fill=Math.min(t.expPct,100),col=pColor(t.expPct);
+    hdr.textContent=job.name;
+    let expW=t.recv>0?Math.min(t.expPct,100):0;
+    let ownW=t.recv>0?Math.min(t.ownerPct,100-expW):0;
+    let profW=Math.max(0,100-expW-ownW);
+    let paymentsHtml=(job.payments||[]).map(p=>`
+      <div class="recv-item">
+        <div><div class="recv-label">${p.label||'Payment'}</div><div class="recv-date">${p.date||''}</div></div>
+        <div style="display:flex;align-items:center;gap:6px"><div class="recv-amount">${fmt(p.amount)}</div><button class="btn-danger" onclick="removePayment(${job.id},${p.id})">×</button></div>
+      </div>`).join('');
+    let phases=[{key:'pre',label:'Pre-production'},{key:'prod',label:'Production'},{key:'post',label:'Post-production'}];
+    let linesHtml=phases.map(ph=>{
+      let pl=(job.lines||[]).filter(l=>l.phase===ph.key);
+      if(!pl.length)return'';
+      let phA=pl.reduce((s,l)=>s+l.alloc,0),phP=pl.reduce((s,l)=>s+(l.actual||0),0);
+      return`<div class="phase-header"><span>${ph.label}</span><span>${fmt(phA)} alloc &middot; ${fmt(phP)} paid</span></div>
+        ${pl.map(l=>`<div class="line-item">
+          <div class="line-top">
+            <div><div class="line-name">${l.vendor}</div><div class="line-role">${l.role} &middot; ${l.method}</div></div>
+            <div><div class="line-amount">${fmt(l.alloc)}</div><div class="line-actual">${l.actual?'Paid '+fmt(l.actual):''}</div></div>
+          </div>
+          <div class="line-bottom">
+            <span class="badge b-${l.status}">${l.status}</span>
+            ${l.status!=='paid'
+              ?`<div class="pay-row"><input type="number" inputmode="decimal" id="pi-${l.id}" placeholder="${l.alloc.toFixed(0)}"><button class="btn-pay" onclick="payLine(${job.id},${l.id})">Mark Paid</button><button class="btn-danger" onclick="removeLine(${job.id},${l.id})">×</button></div>`
+              :`<span style="font-family:var(--font-mono);font-size:10px;color:var(--muted)">${l.paidDate||'paid'}</span><button class="btn-danger" onclick="removeLine(${job.id},${l.id})">×</button>`}
+          </div>
+        </div>`).join('')}`;
+    }).join('');
+    c.innerHTML=`
+      <div class="metrics-grid">
+        <div class="metric"><div class="metric-lbl">Received</div><div class="metric-val">${fmt(t.recv)}</div></div>
+        <div class="metric"><div class="metric-lbl">Crew expenses</div><div class="metric-val ${t.expPct>40?'danger':''}">${fmt(t.crewExp)}</div><div class="metric-sub">${t.expPct.toFixed(0)}% of received</div></div>
+        <div class="metric forest full">
+          <div class="metric-lbl">Profit breakdown</div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:6px">
+            <div><div class="metric-val">${t.recv>0?Math.round(100-t.expPct)+'%':'—'}</div><div class="metric-sub">margin after crew</div></div>
+            <div style="text-align:right"><div style="font-family:var(--font-head);font-size:17px;color:var(--gold-lt)">${fmt(t.ownerPay)}</div><div class="metric-sub">your pay</div></div>
+          </div>
+          <div class="split-bar">
+            <div class="split-exp" style="width:${expW}%"></div>
+            <div class="split-own" style="width:${ownW}%"></div>
+            <div class="split-profit" style="width:${profW}%"></div>
+          </div>
+          <div class="split-legend">
+            <div class="split-legend-item"><div class="split-dot" style="background:var(--sage)"></div>Crew ${t.expPct.toFixed(0)}%</div>
+            <div class="split-legend-item"><div class="split-dot" style="background:var(--gold)"></div>Your pay ${t.ownerPct.toFixed(0)}%</div>
+            <div class="split-legend-item"><div class="split-dot" style="background:rgba(255,255,255,.4)"></div>Net profit ${t.profitPct.toFixed(0)}%</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
+          <div class="card-label" style="margin:0">Crew expense health</div>
+          <span style="font-family:var(--font-head);font-size:20px;color:${col}">${t.expPct.toFixed(0)}%</span>
+        </div>
+        <div class="gauge-track"><div class="gauge-fill" style="width:${fill}%;background:${col}"></div></div>
+        <div class="gauge-ticks"><span>0%</span><span>30% → 70% profit</span><span>40% → 60% profit</span><span>100%</span></div>
+        <div class="gauge-msg">${pMsg(t.expPct)}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Your pay — this job</div>
+        <div class="form-row">
+          <div class="form-group"><label>Pre-pro rate ($)</label><input id="own-pre" type="number" inputmode="decimal" placeholder="0.00" value="${job.ownerPrePro||''}" oninput="updateOwnerPay(${job.id})"></div>
+          <div class="form-group"><label>Production rate ($)</label><input id="own-prod" type="number" inputmode="decimal" placeholder="0.00" value="${job.ownerProd||''}" oninput="updateOwnerPay(${job.id})"></div>
+        </div>
+        <div style="background:var(--forest);border-radius:var(--r);padding:12px 14px;display:flex;justify-content:space-between;align-items:center">
+          <span style="font-family:var(--font-mono);font-size:10px;color:var(--sage-lt);letter-spacing:.08em;text-transform:uppercase">Transfer to salary</span>
+          <span style="font-family:var(--font-head);font-size:22px;color:var(--gold-lt)">${fmt(t.ownerPay)}</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Payroll account — this job</div>
+        <p style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-bottom:10px;letter-spacing:.02em">Amount transferred into payroll account from this job's deposit.</p>
+        <div class="form-group" style="margin-bottom:0"><label>Transfer amount ($)</label><input id="pr-transfer" type="number" inputmode="decimal" placeholder="0.00" value="${job.payrollTransfer||''}" oninput="updatePayrollTransfer(${job.id})"></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Payments received</div>
+        ${paymentsHtml}
+        <div class="add-recv-row">
+          <div class="form-group"><label>Label</label><input id="rp-label" placeholder="e.g. Post deposit"></div>
+          <div class="form-group" style="max-width:100px"><label>Amount ($)</label><input id="rp-amount" type="number" inputmode="decimal" placeholder="0.00"></div>
+          <div class="form-group" style="max-width:84px"><label>Date</label><input id="rp-date" placeholder="e.g. Apr 16"></div>
+          <button class="btn-ghost-sm" onclick="addPayment(${job.id})">+ Add</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label">Add expense line</div>
+        <div class="form-row">
+          <div class="form-group"><label>Vendor / name</label><input id="el-vendor" placeholder="e.g. Slava"></div>
+          <div class="form-group"><label>Role</label><input id="el-role" placeholder="e.g. DP"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Phase</label><select id="el-phase"><option value="pre">Pre-production</option><option value="prod" selected>Production</option><option value="post">Post-production</option></select></div>
+          <div class="form-group"><label>Amount ($)</label><input id="el-alloc" type="number" inputmode="decimal" placeholder="0.00"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Payment method</label><select id="el-method"><option>Venmo</option><option>Zelle</option><option>Cash App</option><option>Check</option><option>ACH</option><option>Cash</option></select></div>
+          <div class="form-group"><label>Notes</label><input id="el-notes" placeholder="optional"></div>
+        </div>
+        <button class="btn-primary" onclick="addLine(${job.id})">Add Line</button>
+      </div>
+      ${linesHtml||'<div class="empty" style="padding:16px 0"><p>No expense lines yet.</p></div>'}
+      <div class="divider"></div>
+      <button class="btn-ghost" style="color:var(--danger);border-color:rgba(155,58,42,.25)" onclick="deleteJob(${job.id})">Delete this job</button>`;
+    return;
+  }
+
+  /* ── PAYROLL ACCOUNT ── */
+  if(view==='payroll'){
+    hdr.textContent='Payroll account';
+    let pr=payrollAccount();
+    let people=buildPayrollData();
+    let filtered=prFilter==='all'?people:prFilter==='owed'?people.filter(p=>p.totalOwed>0):people.filter(p=>p.totalOwed<=0);
+
+    let peopleHtml=filtered.length?filtered.map(p=>{
+      let roleList=[...p.roles].join(', ');
+      let jobRowsHtml=p.jobs.map(j=>`
+        <div class="person-job-row">
+          <div>
+            <div class="person-job-name">${j.jobName} &middot; ${j.role}</div>
+            <div style="font-family:var(--font-mono);font-size:9px;color:var(--muted)">${j.method}${j.paidDate?' &middot; '+j.paidDate:''}</div>
+          </div>
+          <div class="person-job-right">
+            <div style="text-align:right">
+              <div style="font-family:var(--font-head);font-size:14px;color:var(--forest)">${fmt(j.alloc)}</div>
+              ${j.actual>0?`<div style="font-family:var(--font-mono);font-size:9px;color:var(--muted)">paid ${fmt(j.actual)}</div>`:''}
+            </div>
+            <span class="badge b-${j.status}">${j.status}</span>
+          </div>
+        </div>`).join('');
+      return`<div class="person-card">
+        <div class="person-header">
+          <div>
+            <div class="person-name">${p.name}</div>
+            <div class="person-role">${roleList}</div>
+          </div>
+          <div class="person-total">
+            <div class="owed" style="color:${p.totalOwed>0?'var(--forest)':'var(--sage)'}">${p.totalOwed>0?fmt(p.totalOwed)+' owed':fmt(p.totalPaid)+' paid'}</div>
+            <div class="paid-lbl">${p.totalOwed>0?fmt(p.totalPaid)+' paid so far':'fully paid'}</div>
+          </div>
+        </div>
+        ${jobRowsHtml}
+      </div>`;
+    }).join(''):`<div class="empty" style="padding:20px 0"><p>No crew in this category yet.</p></div>`;
+
+    // transfers by job
+    let transferRows=S.jobs.map(j=>`
+      <div class="transfer-row">
+        <div><div class="transfer-job">${j.name}</div><div style="font-family:var(--font-mono);font-size:9px;color:var(--muted)">${j.client||''}</div></div>
+        <div class="transfer-amt">${fmt(j.payrollTransfer||0)}</div>
+      </div>`).join('');
+
+    c.innerHTML=`
+      <div class="pr-account-header">
+        <div class="lbl">Payroll account balance</div>
+        <div class="big">${fmt(pr.balance)}</div>
+        <div class="sub">${fmt(pr.transferred)} transferred in &middot; ${fmt(pr.totalPaid)} paid out</div>
+      </div>
+      <div class="pr-metrics">
+        <div class="pr-metric"><div class="lbl">Transferred in</div><div class="val">${fmt(pr.transferred)}</div></div>
+        <div class="pr-metric"><div class="lbl">Paid out</div><div class="val gold">${fmt(pr.totalPaid)}</div></div>
+        <div class="pr-metric"><div class="lbl">Still owed</div><div class="val ${pr.totalReserved>pr.balance?'danger':''}">${fmt(pr.totalReserved)}</div></div>
+      </div>
+      ${pr.totalReserved>pr.balance?`<div style="background:rgba(155,58,42,.08);border:0.5px solid rgba(155,58,42,.2);border-radius:var(--r);padding:10px 12px;margin-bottom:10px;font-family:var(--font-mono);font-size:10px;color:var(--danger);line-height:1.7">Still owed (${fmt(pr.totalReserved)}) exceeds current balance (${fmt(pr.balance)}). Consider transferring more into the payroll account.</div>`:''}
+      <div class="card" style="margin-bottom:10px">
+        <div class="card-label">Transfers by job</div>
+        ${transferRows||'<p style="font-family:var(--font-mono);font-size:10px;color:var(--muted)">No jobs yet.</p>'}
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <p style="font-family:var(--font-head);font-size:16px;color:var(--forest)">Crew</p>
+        <div class="filter-tabs">
+          <button class="filter-tab${prFilter==='all'?' active':''}" onclick="setFilter('all')">All</button>
+          <button class="filter-tab${prFilter==='owed'?' active':''}" onclick="setFilter('owed')">Still owed</button>
+          <button class="filter-tab${prFilter==='paid'?' active':''}" onclick="setFilter('paid')">Fully paid</button>
+        </div>
+      </div>
+      ${peopleHtml}`;
+    return;
+  }
+
+  /* ── SUMMARY ── */
+  if(view==='summary'){
+    hdr.textContent='Summary';
+    let totalRecv=S.jobs.reduce((s,j)=>s+(j.payments||[]).reduce((a,p)=>a+p.amount,0),0);
+    let totalCrew=S.jobs.reduce((s,j)=>(j.lines||[]).reduce((a,l)=>a+l.alloc,0)+s,0);
+    let totalOwn=S.jobs.reduce((s,j)=>s+(j.ownerPrePro||0)+(j.ownerProd||0),0);
+    let totalProfit=totalRecv-totalCrew-totalOwn;
+    let avgExpPct=totalRecv>0?Math.round((totalCrew/totalRecv)*100):0;
+    let pr=payrollAccount();
+    let jobRows=S.jobs.map(j=>{
+      let t=totals(j);
+      return`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:0.5px solid var(--border)">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--forest)">${j.name}</div>
+          <div style="font-family:var(--font-mono);font-size:10px;color:var(--muted)">${j.client||''} &middot; ${t.expPct.toFixed(0)}% crew exp</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:var(--font-head);font-size:14px;color:var(--forest)">${fmt(t.recv)}</div>
+          <div style="font-family:var(--font-mono);font-size:9px;color:var(--gold)">+${fmt(t.ownerPay)} your pay</div>
+        </div>
+      </div>`;
+    }).join('');
+    c.innerHTML=`
+      <div class="metrics-grid">
+        <div class="metric"><div class="metric-lbl">Total revenue</div><div class="metric-val">${fmt(totalRecv)}</div></div>
+        <div class="metric"><div class="metric-lbl">Total crew exp</div><div class="metric-val">${fmt(totalCrew)}</div><div class="metric-sub">${avgExpPct}% avg</div></div>
+        <div class="metric forest"><div class="metric-lbl">Your total pay</div><div class="metric-val">${fmt(totalOwn)}</div><div class="metric-sub">across all jobs</div></div>
+        <div class="metric"><div class="metric-lbl">Net profit</div><div class="metric-val ${totalProfit>=0?'gold':'danger'}">${fmt(totalProfit)}</div><div class="metric-sub">after crew + your pay</div></div>
+        <div class="metric full forest-outline"><div class="metric-lbl">Payroll account balance</div><div class="metric-val gold">${fmt(pr.balance)}</div><div class="metric-sub">${fmt(pr.transferred)} in &middot; ${fmt(pr.totalPaid)} paid out &middot; ${fmt(pr.totalReserved)} still owed</div></div>
+      </div>
+      <div class="card">
+        <div class="card-label">All jobs</div>
+        ${jobRows||'<p style="font-size:13px;color:var(--muted)">No jobs yet.</p>'}
+      </div>
+      <div class="card" style="border-left:2px solid var(--gold)">
+        <p style="font-family:var(--font-mono);font-size:10px;color:var(--muted);line-height:1.9;letter-spacing:.02em">As an S-Corp, run your salary through QuickBooks Payroll as a W-2 employee. Your pay above is gross — expect 25–35% less after payroll taxes.</p>
+      </div>`;
+    return;
+  }
+}
+
+function setFilter(f){prFilter=f;render()}
+function selectJob(id){S.activeId=id;save();go('expenses',$('nav-expenses'))}
+
+function addJob(){
+  let name=sv('nj-name');if(!name){toast('Enter a job name');return}
+  let firstAmt=fv('nj-dep');
+  let payments=firstAmt>0?[{id:uid(),label:sv('nj-deplabel')||'Production deposit',amount:firstAmt,date:new Date().toLocaleDateString()}]:[];
+  S.jobs.unshift({id:uid(),name,client:sv('nj-client'),date:sv('nj-date'),budget:fv('nj-budget'),ownerPrePro:fv('nj-ownpre'),ownerProd:fv('nj-ownprod'),payrollTransfer:fv('nj-payroll'),payments,lines:[]});
+  S.activeId=S.jobs[0].id;save();toast('Job created');go('expenses',$('nav-expenses'));
+}
+
+function updateOwnerPay(jobId){
+  let job=getJob(jobId);if(!job)return;
+  job.ownerPrePro=fv('own-pre');job.ownerProd=fv('own-prod');
+  save();render();
+}
+
+function updatePayrollTransfer(jobId){
+  let job=getJob(jobId);if(!job)return;
+  job.payrollTransfer=fv('pr-transfer');
+  save();render();
+}
+
+function addPayment(jobId){
+  let job=getJob(jobId);if(!job)return;
+  let amount=fv('rp-amount');if(!amount){toast('Enter an amount');return}
+  job.payments=job.payments||[];
+  job.payments.push({id:uid(),label:sv('rp-label')||'Payment received',amount,date:sv('rp-date')||new Date().toLocaleDateString()});
+  save();toast('Payment added');render();
+}
+
+function removePayment(jobId,payId){
+  let job=getJob(jobId);if(!job)return;
+  job.payments=job.payments.filter(p=>p.id!==payId);
+  save();render();
+}
+
+function addLine(jobId){
+  let job=getJob(jobId);if(!job)return;
+  let vendor=sv('el-vendor'),role=sv('el-role');
+  if(!vendor&&!role){toast('Enter a name or role');return}
+  job.lines=job.lines||[];
+  job.lines.push({id:uid(),vendor:vendor||'—',role:role||'—',phase:$('el-phase')?.value||'prod',alloc:fv('el-alloc'),method:$('el-method')?.value||'Venmo',notes:sv('el-notes'),actual:0,status:'pending'});
+  save();toast('Line added');render();
+}
+
+function payLine(jobId,lineId){
+  let job=getJob(jobId);if(!job)return;
+  let line=job.lines.find(l=>l.id===lineId);if(!line)return;
+  let amt=parseFloat($('pi-'+lineId)?.value)||line.alloc;
+  line.actual=(line.actual||0)+amt;
+  line.status=line.actual>=line.alloc?'paid':'partial';
+  line.paidDate=new Date().toLocaleDateString();
+  save();toast('Payment recorded — payroll account updated');render();
+}
+
+function removeLine(jobId,lineId){
+  let job=getJob(jobId);if(!job)return;
+  job.lines=job.lines.filter(l=>l.id!==lineId);
+  save();render();
+}
+
+function deleteJob(jobId){
+  if(!confirm('Delete this job? This cannot be undone.'))return;
+  S.jobs=S.jobs.filter(j=>j.id!==jobId);
+  if(S.activeId===jobId)S.activeId=S.jobs[0]?.id||null;
+  save();toast('Job deleted');go('jobs',$('nav-jobs'));
+}
+
+render();
+</script>
+</body>
+</html>
